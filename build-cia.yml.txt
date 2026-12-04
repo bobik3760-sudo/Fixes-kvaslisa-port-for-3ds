@@ -1,12 +1,12 @@
-name: Build Kvas Fox CIA
+name: Build Kvas Fox + Mod Manager CIAs
 
 on:
-  workflow_dispatch:        # lets you press "Run workflow" on the Actions tab
+  workflow_dispatch:
   push:
     branches: [ main, master ]
 
 permissions:
-  contents: write           # needed to publish the release with the .cia
+  contents: write
 
 jobs:
   build:
@@ -28,20 +28,27 @@ jobs:
           for z in *.zip; do [ -f "$z" ] && unzip -o -q "$z"; done
           ls
 
-      - name: Build the .3dsx
+      - name: Build the game .3dsx
         run: make
 
       - name: Build the CIA tools
         run: sh tools/get_cia_tools.sh
 
-      - name: Build the .cia
+      - name: Build the game .cia
         run: make cia
 
-      - name: Make a QR code for FBI
+      - name: Build the Mod Manager (.3dsx + .cia)
         run: |
-          URL="https://github.com/${{ github.repository }}/releases/download/latest/KvasFox.cia"
-          qrencode -s 8 -o KvasFox_QR.png "$URL"
-          echo "$URL" > KvasFox_link.txt
+          make -C manager
+          make -C manager cia
+          cp manager/KvasLisaModManager.cia manager/KvasLisaModManager.3dsx .
+
+      - name: Make QR codes for FBI
+        run: |
+          qrencode -s 8 -o KvasFox_QR.png "https://github.com/${{ github.repository }}/releases/download/latest/KvasFox.cia"
+          qrencode -s 8 -o KvasLisaModManager_QR.png "https://github.com/${{ github.repository }}/releases/download/latest/KvasLisaModManager.cia"
+          echo "https://github.com/${{ github.repository }}/releases/download/latest/KvasFox.cia" > KvasFox_link.txt
+          echo "https://github.com/${{ github.repository }}/releases/download/latest/KvasLisaModManager.cia" > KvasLisaModManager_link.txt
 
       - name: Upload results
         uses: actions/upload-artifact@v4
@@ -50,16 +57,24 @@ jobs:
           path: |
             KvasFox.cia
             KvasFox.3dsx
+            KvasLisaModManager.cia
+            KvasLisaModManager.3dsx
             KvasFox_QR.png
+            KvasLisaModManager_QR.png
             KvasFox_link.txt
+            KvasLisaModManager_link.txt
 
-      - name: Publish a release (public download link)
+      - name: Publish a release (public download links)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Kvas Fox (latest build)
+          name: Kvas Fox + Mod Manager (latest build)
           files: |
             KvasFox.cia
             KvasFox.3dsx
+            KvasLisaModManager.cia
+            KvasLisaModManager.3dsx
             KvasFox_QR.png
+            KvasLisaModManager_QR.png
             KvasFox_link.txt
+            KvasLisaModManager_link.txt
