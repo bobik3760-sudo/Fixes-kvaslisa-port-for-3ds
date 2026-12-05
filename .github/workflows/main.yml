@@ -38,9 +38,12 @@ jobs:
         run: make cia
 
       - name: Build the Mod Manager (.3dsx + .cia)
+        env:
+          # address of YOUR community server (repo Settings > Secrets and variables > Actions > Variables > MARKET_URL)
+          MARKET_URL: ${{ vars.MARKET_URL }}
         run: |
-          make -C manager
-          make -C manager cia
+          make -C manager MARKET_URL="$MARKET_URL"
+          make -C manager cia MARKET_URL="$MARKET_URL"
           cp manager/KvasLisaModManager.cia manager/KvasLisaModManager.3dsx .
 
       - name: Make QR codes for FBI
